@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workout Tracker</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            line-height: 1.6;
+            padding-bottom: 80px;
+        }
+
+        .app-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 2px solid #1a1a1a;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .header .subtitle {
+            color: #888;
+            font-size: 14px;
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #1a1a1a;
+            padding-bottom: 10px;
+        }
+
+        .nav-tab {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            color: #888;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .nav-tab.active {
+            color: #00ff88;
+            border-bottom: 2px solid #00ff88;
+        }
+
+        /* Start Workout Button */
+        .start-workout-btn {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: transform 0.2s;
+        }
+
+        .start-workout-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Muscle Groups */
+        .muscle-groups {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .muscle-group-btn {
+            padding: 20px;
+            background: #1a1a1a;
+            border: 2px solid #2a2a2a;
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .muscle-group-btn:hover {
+            background: #2a2a2a;
+            border-color: #00ff88;
+        }
+
+        .muscle-group-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Exercise List */
+        .exercise-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .exercise-item {
+            padding: 16px;
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .exercise-item:hover {
+            background: #2a2a2a;
+            border-color: #00ff88;
+        }
+
+        .exercise-item:active {
+            transform: scale(0.99);
+        }
+
+        .exercise-name {
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .exercise-last-session {
+            color: #888;
+            font-size: 14px;
+        }
+
+        /* Logging Form */
+        .logging-form {
+            background: #1a1a1a;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .logging-form h3 {
+            margin-bottom: 15px;
+            color: #00ff88;
+        }
+
+        .last-performance {
+            background: #2a2a2a;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .last-performance .label {
+            color: #888;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .last-performance .value {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .suggestion {
+            color: #00ff88;
+            font-size: 14px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            background: #2a2a2a;
+            border: 1px solid #3a3a3a;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #00ff88;
+        }
+
+        .input-with-unit {
+            position: relative;
+        }
+
+        .input-with-unit input {
+            padding-right: 35px;
+        }
+
+        .input-unit {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            font-size: 14px;
+        }
+
+        .notes-input {
+            width: 100%;
+            padding: 12px;
+            background: #2a2a2a;
+            border: 1px solid #3a3a3a;
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .notes-input:focus {
+            outline: none;
+            border-color: #00ff88;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #00ff88;
+            color: #0a0a0a;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: #2a2a2a;
+            color: white;
+        }
+
+        .btn-secondary:active {
+            transform: scale(0.98);
+        }
+
+        /* Back Button */
+        .back-btn {
+            padding: 10px 20px;
+            background: #2a2a2a;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        /* Session History */
+        .history-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .session-card {
+            background: #1a1a1a;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #2a2a2a;
+        }
+
+        .session-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #2a2a2a;
+        }
+
+        .session-date {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .session-time {
+            color: #888;
+            font-size: 14px;
+        }
+
+        .session-exercises {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .session-exercise {
+            padding: 12px;
+            background: #2a2a2a;
+            border-radius: 8px;
+        }
+
+        .session-exercise-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .session-exercise-details {
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        .session-exercise-notes {
+            color: #888;
+            font-size: 13px;
+            margin-top: 4px;
+            font-style: italic;
+        }
+
+        /* Exercise History */
+        .exercise-history {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .history-entry {
+            padding: 15px;
+            background: #1a1a1a;
+            border-radius: 8px;
+            border: 1px solid #2a2a2a;
+        }
+
+        .history-entry-date {
+            color: #888;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .history-entry-performance {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .history-entry-notes {
+            color: #aaa;
+            font-size: 14px;
+            font-style: italic;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        /* Current Session Badge */
+        .current-session-badge {
+            background: #2a2a2a;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .current-session-info {
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        .end-session-btn {
+            padding: 8px 16px;
+            background: #ff4444;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 600px) {
+            .input-row {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .muscle-groups {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Exercise Database organized by muscle group
+        const EXERCISE_DATABASE = {
+            chest: [
+                { id: 'chest_1', name: 'Dumbbell Chest L4 Press (Big Stretch)', notes: '' },
+                { id: 'chest_2', name: 'Smith Machine Incline Press', notes: '' },
+                { id: 'chest_3', name: 'Dips (Bodyweight)', notes: '' },
+                { id: 'chest_4', name: 'Dips (Machine)', notes: '' },
+                { id: 'chest_5', name: 'Decline Smith Machine', notes: '' },
+                { id: 'chest_6', name: 'Cable Flys (High to Low)', notes: '' },
+                { id: 'chest_7', name: 'Cable Flys (Low to High)', notes: '' },
+                { id: 'chest_8', name: 'Pec Dec', notes: '' },
+                { id: 'chest_9', name: 'Dumbbell Flys Incline', notes: '' },
+                { id: 'chest_10', name: 'Machine Chest Press', notes: '' },
+                { id: 'chest_11', name: 'Chest Flys (Wide Cables)', notes: '' },
+                { id: 'chest_12', name: 'Converging Chest Press', notes: '' },
+                { id: 'chest_13', name: 'Vertical Press Machine', notes: '' },
+                { id: 'chest_14', name: 'Incline Press Machine (B4/S0)', notes: '' },
+                { id: 'chest_15', name: 'Supine Press', notes: '' },
+            ],
+            back: [
+                { id: 'back_1', name: 'Diverging Seated Row (6) Wide Grip', notes: '' },
+                { id: 'back_2', name: 'Y Raises', notes: '' },
+                { id: 'back_3', name: 'Back Extensions (Lead with Lower Back)', notes: '' },
+                { id: 'back_4', name: 'Machine Back Extensions', notes: '' },
+                { id: 'back_5', name: 'Assisted Pull-ups (Neutral)', notes: '' },
+                { id: 'back_6', name: 'Diverging Lat Pulldowns', notes: '' },
+                { id: 'back_7', name: 'Low Row', notes: '' },
+                { id: 'back_8', name: 'Machine Seated Row', notes: '' },
+                { id: 'back_9', name: 'T Bar Row', notes: '' },
+                { id: 'back_10', name: 'Lat Pulldowns (Palms Facing)', notes: '' },
+                { id: 'back_11', name: 'Seated Row Machine (S0/B4)', notes: '' },
+                { id: 'back_12', name: 'Lat Pulldown (Close Grip)', notes: '' },
+                { id: 'back_13', name: 'Dumbbell Pullover', notes: '' },
+            ],
+            shoulders: [
+                { id: 'shoulders_1', name: 'Dumbbell Lateral Raises', notes: '' },
+                { id: 'shoulders_2', name: 'Machine Lateral Raises (S1)', notes: '' },
+                { id: 'shoulders_3', name: 'Cable Lateral Raises (L8)', notes: '' },
+                { id: 'shoulders_4', name: 'Cable Lateral Raises (Single Arm)', notes: '' },
+                { id: 'shoulders_5', name: 'Behind the Back Cable Raises', notes: '' },
+                { id: 'shoulders_6', name: 'Seated Bent Over Dumbbells (Rear Delt)', notes: '' },
+                { id: 'shoulders_7', name: 'Chest Support Dumbbell (V) Rear Delt', notes: '' },
+                { id: 'shoulders_8', name: 'Chest Supported (T) Rear Delt', notes: '' },
+                { id: 'shoulders_9', name: 'Face Pulls', notes: '' },
+                { id: 'shoulders_10', name: 'Bent Over Cable (Rear Delt)', notes: '' },
+                { id: 'shoulders_11', name: 'Barbell Front Raises', notes: '' },
+                { id: 'shoulders_12', name: 'Cable Front Raises', notes: '' },
+                { id: 'shoulders_13', name: 'Converging Shoulder Press', notes: '' },
+                { id: 'shoulders_14', name: 'Dumbbell Bench Raises (Front Delts)', notes: '' },
+            ],
+            arms: [
+                { id: 'triceps_1', name: 'Overhead Cable Extensions (Stand Upright)', notes: 'Triceps' },
+                { id: 'triceps_2', name: 'Tricep Extensions', notes: 'Triceps' },
+                { id: 'triceps_3', name: 'Seated Dip', notes: 'Triceps' },
+                { id: 'biceps_1', name: 'Incline Dumbbell Curls', notes: 'Biceps' },
+                { id: 'biceps_2', name: 'Dumbbell Curls', notes: 'Biceps' },
+                { id: 'biceps_3', name: 'Cable Incline Curls (7)', notes: 'Biceps' },
+                { id: 'biceps_4', name: 'Machine Curl', notes: 'Biceps' },
+                { id: 'biceps_5', name: 'Machine Bicep Curls', notes: 'Biceps' },
+            ],
+            legs: [
+                { id: 'legs_1', name: 'Hack Squats', notes: 'Base weight: 47.6kg' },
+                { id: 'legs_2', name: 'Leg Press', notes: '' },
+                { id: 'legs_3', name: 'Leg Extensions (Single Leg)', notes: 'Quads' },
+                { id: 'legs_4', name: 'Lying Hamstring Curls', notes: 'Hamstrings' },
+                { id: 'legs_5', name: 'RDL Barbell', notes: 'Hamstrings' },
+                { id: 'legs_6', name: 'RDL Dumbbell', notes: 'Hamstrings' },
+                { id: 'legs_7', name: 'Standing Calf Raises', notes: 'Calves' },
+                { id: 'legs_8', name: 'Seated Calf Raises', notes: 'Calves' },
+                { id: 'legs_9', name: 'Leg Press Calf Raises', notes: 'Calves' },
+                { id: 'legs_10', name: 'Bulgarian Split Squats', notes: '' },
+                { id: 'legs_11', name: 'Standing Leg Curls (Hamstring)', notes: 'Hamstrings' },
+                { id: 'legs_12', name: 'Hip Abduction', notes: '' },
+                { id: 'legs_13', name: 'Hip Adduction', notes: '' },
+                { id: 'legs_14', name: 'Squat/Lunge Machine', notes: '' },
+            ],
+            core: [
+                { id: 'core_1', name: 'Machine Crunches', notes: '' },
+                { id: 'core_2', name: 'Cable Crunches', notes: '' },
+                { id: 'core_3', name: 'Knee Raises', notes: '' },
+            ],
+            traps: [
+                { id: 'traps_1', name: 'Upright Rows (Barbell)', notes: '' },
+                { id: 'traps_2', name: 'Dumbbell Shrugs', notes: '' },
+                { id: 'traps_3', name: 'Smith Machine Shrugs', notes: '' },
+                { id: 'traps_4', name: 'Squat/Lunge Machine (Shrugs)', notes: '' },
+            ],
+        };
+
+        const MUSCLE_GROUPS = [
+            { id: 'chest', name: 'Chest', emoji: '💪' },
+            { id: 'back', name: 'Back', emoji: '🦾' },
+            { id: 'shoulders', name: 'Shoulders', emoji: '🔺' },
+            { id: 'arms', name: 'Arms', emoji: '💪' },
+            { id: 'legs', name: 'Legs', emoji: '🦵' },
+            { id: 'core', name: 'Core', emoji: '⚡' },
+            { id: 'traps', name: 'Traps', emoji: '🔼' },
+        ];
+
+        function WorkoutTracker() {
+            const [currentView, setCurrentView] = useState('home');
+            const [activeTab, setActiveTab] = useState('workout');
+            const [selectedMuscleGroup, setSelectedMuscleGroup] = useState(null);
+            const [selectedExercise, setSelectedExercise] = useState(null);
+            const [currentSession, setCurrentSession] = useState(null);
+            const [exerciseHistory, setExerciseHistory] = useState({});
+            const [sessionHistory, setSessionHistory] = useState([]);
+
+            // Load data from storage
+            useEffect(() => {
+                loadData();
+            }, []);
+
+            const loadData = async () => {
+                try {
+                    const historyData = await window.storage.get('exercise-history');
+                    const sessionData = await window.storage.get('session-history');
+                    const currentSessionData = await window.storage.get('current-session');
+
+                    if (historyData?.value) {
+                        setExerciseHistory(JSON.parse(historyData.value));
+                    }
+                    if (sessionData?.value) {
+                        setSessionHistory(JSON.parse(sessionData.value));
+                    }
+                    if (currentSessionData?.value) {
+                        setCurrentSession(JSON.parse(currentSessionData.value));
+                    }
+                } catch (error) {
+                    console.log('Loading data:', error);
+                }
+            };
+
+            const saveData = async (history, sessions, session) => {
+                try {
+                    await window.storage.set('exercise-history', JSON.stringify(history));
+                    await window.storage.set('session-history', JSON.stringify(sessions));
+                    await window.storage.set('current-session', JSON.stringify(session));
+                } catch (error) {
+                    console.error('Error saving data:', error);
+                }
+            };
+
+            const startWorkout = () => {
+                const newSession = {
+                    id: Date.now(),
+                    startTime: new Date().toISOString(),
+                    exercises: [],
+                };
+                setCurrentSession(newSession);
+                setCurrentView('selectMuscleGroup');
+            };
+
+            const continueWorkout = () => {
+                if (currentSession) {
+                    setCurrentView('selectMuscleGroup');
+                } else {
+                    startWorkout();
+                }
+            };
+
+            const endWorkout = () => {
+                if (currentSession && currentSession.exercises.length > 0) {
+                    const completedSession = {
+                        ...currentSession,
+                        endTime: new Date().toISOString(),
+                    };
+                    const newSessions = [completedSession, ...sessionHistory];
+                    setSessionHistory(newSessions);
+                    saveData(exerciseHistory, newSessions, null);
+                }
+                setCurrentSession(null);
+                setCurrentView('home');
+                setActiveTab('history');
+            };
+
+            const selectMuscleGroup = (groupId) => {
+                setSelectedMuscleGroup(groupId);
+                setCurrentView('selectExercise');
+            };
+
+            const selectExercise = (exercise) => {
+                setSelectedExercise(exercise);
+                setCurrentView('logExercise');
+            };
+
+            const logExercise = (sets, reps, weight, notes) => {
+                const entry = {
+                    exerciseId: selectedExercise.id,
+                    exerciseName: selectedExercise.name,
+                    sets: parseInt(sets),
+                    reps: parseInt(reps),
+                    weight: parseFloat(weight),
+                    notes,
+                    date: new Date().toISOString(),
+                };
+
+                // Update exercise history
+                const newHistory = { ...exerciseHistory };
+                if (!newHistory[selectedExercise.id]) {
+                    newHistory[selectedExercise.id] = [];
+                }
+                newHistory[selectedExercise.id] = [entry, ...newHistory[selectedExercise.id]];
+                setExerciseHistory(newHistory);
+
+                // Update current session
+                const newSession = {
+                    ...currentSession,
+                    exercises: [...currentSession.exercises, entry],
+                };
+                setCurrentSession(newSession);
+
+                saveData(newHistory, sessionHistory, newSession);
+
+                // Go back to muscle group selection
+                setSelectedExercise(null);
+                setCurrentView('selectMuscleGroup');
+            };
+
+            const getLastPerformance = (exerciseId) => {
+                const history = exerciseHistory[exerciseId];
+                return history && history.length > 0 ? history[0] : null;
+            };
+
+            const getSuggestion = (last) => {
+                if (!last) return 'First time doing this exercise!';
+                
+                const repIncrease = Math.ceil(last.reps * 0.1);
+                const weightIncrease = last.weight < 20 ? 2 : last.weight < 50 ? 2.5 : 5;
+                
+                return `Try: ${last.sets}x${last.reps + repIncrease} @ ${last.weight}kg OR ${last.sets}x${last.reps} @ ${last.weight + weightIncrease}kg`;
+            };
+
+            const formatDate = (isoString) => {
+                const date = new Date(isoString);
+                const today = new Date();
+                const yesterday = new Date(today);
+                yesterday.setDate(yesterday.getDate() - 1);
+
+                if (date.toDateString() === today.toDateString()) {
+                    return 'Today';
+                } else if (date.toDateString() === yesterday.toDateString()) {
+                    return 'Yesterday';
+                } else {
+                    return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+                }
+            };
+
+            const formatTime = (isoString) => {
+                return new Date(isoString).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+            };
+
+            // Render functions
+            const renderHome = () => (
+                <>
+                    {currentSession ? (
+                        <>
+                            <div className="current-session-badge">
+                                <div className="current-session-info">
+                                    Workout in progress • {currentSession.exercises.length} exercises logged
+                                </div>
+                                <button className="end-session-btn" onClick={endWorkout}>
+                                    End Workout
+                                </button>
+                            </div>
+                            <button className="start-workout-btn" onClick={continueWorkout}>
+                                ▶️ Continue Workout
+                            </button>
+                        </>
+                    ) : (
+                        <button className="start-workout-btn" onClick={startWorkout}>
+                            🔥 Start Workout
+                        </button>
+                    )}
+
+                    <div className="nav-tabs">
+                        <button 
+                            className={`nav-tab ${activeTab === 'workout' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('workout')}
+                        >
+                            Exercises
+                        </button>
+                        <button 
+                            className={`nav-tab ${activeTab === 'history' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('history')}
+                        >
+                            History
+                        </button>
+                    </div>
+
+                    {activeTab === 'workout' ? renderExerciseOverview() : renderHistory()}
+                </>
+            );
+
+            const renderExerciseOverview = () => (
+                <div>
+                    {MUSCLE_GROUPS.map(group => {
+                        const exercises = EXERCISE_DATABASE[group.id];
+                        return (
+                            <div key={group.id} style={{ marginBottom: '30px' }}>
+                                <h3 style={{ marginBottom: '15px', color: '#00ff88' }}>
+                                    {group.emoji} {group.name}
+                                </h3>
+                                <div className="exercise-list">
+                                    {exercises.map(exercise => {
+                                        const last = getLastPerformance(exercise.id);
+                                        return (
+                                            <div key={exercise.id} className="exercise-item">
+                                                <div className="exercise-name">{exercise.name}</div>
+                                                <div className="exercise-last-session">
+                                                    {last 
+                                                        ? `Last: ${last.sets}x${last.reps} @ ${last.weight}kg • ${formatDate(last.date)}`
+                                                        : 'No history yet'
+                                                    }
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+            );
+
+            const renderHistory = () => (
+                <div className="history-container">
+                    {sessionHistory.length === 0 ? (
+                        <div className="empty-state">
+                            <div className="empty-state-icon">📊</div>
+                            <div>No workout history yet. Start your first workout!</div>
+                        </div>
+                    ) : (
+                        sessionHistory.map(session => (
+                            <div key={session.id} className="session-card">
+                                <div className="session-header">
+                                    <div className="session-date">{formatDate(session.startTime)}</div>
+                                    <div className="session-time">{formatTime(session.startTime)}</div>
+                                </div>
+                                <div className="session-exercises">
+                                    {session.exercises.map((exercise, idx) => (
+                                        <div key={idx} className="session-exercise">
+                                            <div className="session-exercise-name">{exercise.exerciseName}</div>
+                                            <div className="session-exercise-details">
+                                                {exercise.sets}x{exercise.reps} @ {exercise.weight}kg
+                                            </div>
+                                            {exercise.notes && (
+                                                <div className="session-exercise-notes">"{exercise.notes}"</div>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        ))
+                    )}
+                </div>
+            );
+
+            const renderMuscleGroupSelection = () => (
+                <>
+                    <button className="back-btn" onClick={() => setCurrentView('home')}>
+                        ← Back
+                    </button>
+                    <h2 style={{ marginBottom: '20px' }}>Select Muscle Group</h2>
+                    <div className="muscle-groups">
+                        {MUSCLE_GROUPS.map(group => (
+                            <button 
+                                key={group.id}
+                                className="muscle-group-btn"
+                                onClick={() => selectMuscleGroup(group.id)}
+                            >
+                                <div style={{ fontSize: '24px', marginBottom: '8px' }}>{group.emoji}</div>
+                                {group.name}
+                            </button>
+                        ))}
+                    </div>
+                </>
+            );
+
+            const renderExerciseSelection = () => {
+                const exercises = EXERCISE_DATABASE[selectedMuscleGroup];
+                const groupName = MUSCLE_GROUPS.find(g => g.id === selectedMuscleGroup)?.name;
+
+                return (
+                    <>
+                        <button className="back-btn" onClick={() => {
+                            setSelectedMuscleGroup(null);
+                            setCurrentView('selectMuscleGroup');
+                        }}>
+                            ← Back
+                        </button>
+                        <h2 style={{ marginBottom: '20px' }}>{groupName} Exercises</h2>
+                        <div className="exercise-list">
+                            {exercises.map(exercise => {
+                                const last = getLastPerformance(exercise.id);
+                                return (
+                                    <div 
+                                        key={exercise.id} 
+                                        className="exercise-item"
+                                        onClick={() => selectExercise(exercise)}
+                                    >
+                                        <div className="exercise-name">{exercise.name}</div>
+                                        <div className="exercise-last-session">
+                                            {last 
+                                                ? `Last: ${last.sets}x${last.reps} @ ${last.weight}kg • ${formatDate(last.date)}`
+                                                : 'First time!'
+                                            }
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </>
+                );
+            };
+
+            const renderLoggingForm = () => {
+                const last = getLastPerformance(selectedExercise.id);
+                const [sets, setSets] = useState(last?.sets?.toString() || '3');
+                const [reps, setReps] = useState(last?.reps?.toString() || '10');
+                const [weight, setWeight] = useState(last?.weight?.toString() || '');
+                const [notes, setNotes] = useState('');
+
+                return (
+                    <>
+                        <button className="back-btn" onClick={() => {
+                            setSelectedExercise(null);
+                            setCurrentView('selectExercise');
+                        }}>
+                            ← Back
+                        </button>
+
+                        <div className="logging-form">
+                            <h3>{selectedExercise.name}</h3>
+                            
+                            {last && (
+                                <div className="last-performance">
+                                    <div className="label">LAST PERFORMANCE</div>
+                                    <div className="value">
+                                        {last.sets}x{last.reps} @ {last.weight}kg
+                                    </div>
+                                    <div className="suggestion">{getSuggestion(last)}</div>
+                                </div>
+                            )}
+
+                            {!last && (
+                                <div className="last-performance">
+                                    <div className="suggestion">First time doing this exercise!</div>
+                                </div>
+                            )}
+
+                            <div className="input-group">
+                                <label>Performance</label>
+                                <div className="input-row">
+                                    <input 
+                                        type="number" 
+                                        placeholder="Sets"
+                                        value={sets}
+                                        onChange={(e) => setSets(e.target.value)}
+                                    />
+                                    <input 
+                                        type="number" 
+                                        placeholder="Reps"
+                                        value={reps}
+                                        onChange={(e) => setReps(e.target.value)}
+                                    />
+                                    <div className="input-with-unit">
+                                        <input 
+                                            type="number" 
+                                            step="0.1"
+                                            placeholder="Weight"
+                                            value={weight}
+                                            onChange={(e) => setWeight(e.target.value)}
+                                        />
+                                        <span className="input-unit">kg</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="input-group">
+                                <label>Notes (optional)</label>
+                                <textarea 
+                                    className="notes-input"
+                                    placeholder="e.g., machine number, felt easier, struggling..."
+                                    value={notes}
+                                    onChange={(e) => setNotes(e.target.value)}
+                                />
+                            </div>
+
+                            <div className="button-group">
+                                <button 
+                                    className="btn btn-secondary"
+                                    onClick={() => {
+                                        setSelectedExercise(null);
+                                        setCurrentView('selectExercise');
+                                    }}
+                                >
+                                    Cancel
+                                </button>
+                                <button 
+                                    className="btn btn-primary"
+                                    onClick={() => {
+                                        if (sets && reps && weight) {
+                                            logExercise(sets, reps, weight, notes);
+                                        }
+                                    }}
+                                    disabled={!sets || !reps || !weight}
+                                >
+                                    Log Exercise
+                                </button>
+                            </div>
+                        </div>
+                    </>
+                );
+            };
+
+            return (
+                <div className="app-container">
+                    <div className="header">
+                        <h1>💪 Workout Tracker</h1>
+                        <div className="subtitle">Track progress, build strength</div>
+                    </div>
+
+                    {currentView === 'home' && renderHome()}
+                    {currentView === 'selectMuscleGroup' && renderMuscleGroupSelection()}
+                    {currentView === 'selectExercise' && renderExerciseSelection()}
+                    {currentView === 'logExercise' && renderLoggingForm()}
+                </div>
+            );
+        }
+
+        ReactDOM.render(<WorkoutTracker />, document.getElementById('root'));
+    </script>
+</body>
+</html>
